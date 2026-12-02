@@ -1,0 +1,578 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3          /* the script's "in" library points at the current directory */
+4          libname in ".";
+NOTE: Library IN assigned path=..
+5          /* stand-in for the BACI trade tables the script imports: columns i, j, q, v for each year */
+6          %macro mockbaci;
+7          %do y = 1998 %to 2012;
+8          data in.Y&y;
+9            do i = 1 to 3;
+10             do j = 1 to 3;
+11               if i ne j then do;
+12                 do k = 1 to 2;
+13                   q = 5 + mod(i*7 + j*3 + k*5 + &y, 11);
+14                   v = q * (10 + mod(i + 2*j + k, 5));
+15                   output;
+16                 end;
+17               end;
+18             end;
+19           end;
+20           keep i j q v;
+21         run;
+22         %end;
+23         %mend;
+24         %mockbaci
+25
+26         %macro agreg;
+NOTE: DATA IN.Y1998
+
+
+NOTE: The data set IN.Y1998 has 12 observations and 4 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA IN.Y1999
+
+
+NOTE: The data set IN.Y1999 has 12 observations and 4 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA IN.Y2000
+
+
+NOTE: The data set IN.Y2000 has 12 observations and 4 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA IN.Y2001
+
+
+NOTE: The data set IN.Y2001 has 12 observations and 4 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA IN.Y2002
+
+
+NOTE: The data set IN.Y2002 has 12 observations and 4 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA IN.Y2003
+
+
+NOTE: The data set IN.Y2003 has 12 observations and 4 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA IN.Y2004
+
+
+NOTE: The data set IN.Y2004 has 12 observations and 4 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA IN.Y2005
+
+
+NOTE: The data set IN.Y2005 has 12 observations and 4 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA IN.Y2006
+
+
+NOTE: The data set IN.Y2006 has 12 observations and 4 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA IN.Y2007
+
+
+NOTE: The data set IN.Y2007 has 12 observations and 4 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA IN.Y2008
+
+
+NOTE: The data set IN.Y2008 has 12 observations and 4 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA IN.Y2009
+
+
+NOTE: The data set IN.Y2009 has 12 observations and 4 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA IN.Y2010
+
+
+NOTE: The data set IN.Y2010 has 12 observations and 4 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA IN.Y2011
+
+
+NOTE: The data set IN.Y2011 has 12 observations and 4 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA IN.Y2012
+
+
+NOTE: The data set IN.Y2012 has 12 observations and 4 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+27         %do  i = 1998 %to 2012;
+28
+29         data in.Y&i; set in.Y&i;
+30         VU = v/q;
+31         run;
+32         proc sort data = in.Y&i;
+33         by i j;
+34         run;
+35
+36         proc means data = in.Y&i noprint;
+37         by i j; var q; output out = agreg&i sum = sum_q; run;
+38
+39         data in.Y&i; merge in.Y&i agreg&i;
+40         by i j;
+41         pond = q/sum_q;
+42         drop sum_q;
+43         run;
+44
+45         proc means data = in.Y&i noprint;
+46         by i j; weight pond;
+47         output out = in.agreg&i sum(q)= sum_q mean(vu) = mean_vu; run;
+48         %end;
+49         %mend;
+50
+51         %agreg
+NOTE: DATA IN.Y1998
+
+
+NOTE: There were 12 observations read from the data set IN.Y1998.
+NOTE: The data set IN.Y1998 has 12 observations and 5 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC SORT data=IN.Y1998
+
+NOTE: There were 12 observations read from the data set IN.Y1998.
+NOTE: The data set IN.Y1998 has 12 observations and 5 variables.
+NOTE: PROC SORT statement used.
+NOTE: PROC MEANS
+NOTE: Output dataset WORK.AGREG1998 has 6 observations and 5 variables.
+NOTE: PROC MEANS statement used.
+NOTE: DATA IN.Y1998
+
+
+NOTE: There were 12 observations read from the data set IN.Y1998.
+NOTE: There were 6 observations read from the data set WORK.AGREG1998.
+NOTE: The data set IN.Y1998 has 12 observations and 8 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC MEANS
+NOTE: Output dataset IN.AGREG1998 has 6 observations and 6 variables.
+NOTE: PROC MEANS statement used.
+NOTE: DATA IN.Y1999
+
+
+NOTE: There were 12 observations read from the data set IN.Y1999.
+NOTE: The data set IN.Y1999 has 12 observations and 5 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC SORT data=IN.Y1999
+
+NOTE: There were 12 observations read from the data set IN.Y1999.
+NOTE: The data set IN.Y1999 has 12 observations and 5 variables.
+NOTE: PROC SORT statement used.
+NOTE: PROC MEANS
+NOTE: Output dataset WORK.AGREG1999 has 6 observations and 5 variables.
+NOTE: PROC MEANS statement used.
+NOTE: DATA IN.Y1999
+
+
+NOTE: There were 12 observations read from the data set IN.Y1999.
+NOTE: There were 6 observations read from the data set WORK.AGREG1999.
+NOTE: The data set IN.Y1999 has 12 observations and 8 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC MEANS
+NOTE: Output dataset IN.AGREG1999 has 6 observations and 6 variables.
+NOTE: PROC MEANS statement used.
+NOTE: DATA IN.Y2000
+
+
+NOTE: There were 12 observations read from the data set IN.Y2000.
+NOTE: The data set IN.Y2000 has 12 observations and 5 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC SORT data=IN.Y2000
+
+NOTE: There were 12 observations read from the data set IN.Y2000.
+NOTE: The data set IN.Y2000 has 12 observations and 5 variables.
+NOTE: PROC SORT statement used.
+NOTE: PROC MEANS
+NOTE: Output dataset WORK.AGREG2000 has 6 observations and 5 variables.
+NOTE: PROC MEANS statement used.
+NOTE: DATA IN.Y2000
+
+
+NOTE: There were 12 observations read from the data set IN.Y2000.
+NOTE: There were 6 observations read from the data set WORK.AGREG2000.
+NOTE: The data set IN.Y2000 has 12 observations and 8 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC MEANS
+NOTE: Output dataset IN.AGREG2000 has 6 observations and 6 variables.
+NOTE: PROC MEANS statement used.
+NOTE: DATA IN.Y2001
+
+
+NOTE: There were 12 observations read from the data set IN.Y2001.
+NOTE: The data set IN.Y2001 has 12 observations and 5 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC SORT data=IN.Y2001
+
+NOTE: There were 12 observations read from the data set IN.Y2001.
+NOTE: The data set IN.Y2001 has 12 observations and 5 variables.
+NOTE: PROC SORT statement used.
+NOTE: PROC MEANS
+NOTE: Output dataset WORK.AGREG2001 has 6 observations and 5 variables.
+NOTE: PROC MEANS statement used.
+NOTE: DATA IN.Y2001
+
+
+NOTE: There were 12 observations read from the data set IN.Y2001.
+NOTE: There were 6 observations read from the data set WORK.AGREG2001.
+NOTE: The data set IN.Y2001 has 12 observations and 8 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC MEANS
+NOTE: Output dataset IN.AGREG2001 has 6 observations and 6 variables.
+NOTE: PROC MEANS statement used.
+NOTE: DATA IN.Y2002
+
+
+NOTE: There were 12 observations read from the data set IN.Y2002.
+NOTE: The data set IN.Y2002 has 12 observations and 5 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC SORT data=IN.Y2002
+
+NOTE: There were 12 observations read from the data set IN.Y2002.
+NOTE: The data set IN.Y2002 has 12 observations and 5 variables.
+NOTE: PROC SORT statement used.
+NOTE: PROC MEANS
+NOTE: Output dataset WORK.AGREG2002 has 6 observations and 5 variables.
+NOTE: PROC MEANS statement used.
+NOTE: DATA IN.Y2002
+
+
+NOTE: There were 12 observations read from the data set IN.Y2002.
+NOTE: There were 6 observations read from the data set WORK.AGREG2002.
+NOTE: The data set IN.Y2002 has 12 observations and 8 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC MEANS
+NOTE: Output dataset IN.AGREG2002 has 6 observations and 6 variables.
+NOTE: PROC MEANS statement used.
+NOTE: DATA IN.Y2003
+
+
+NOTE: There were 12 observations read from the data set IN.Y2003.
+NOTE: The data set IN.Y2003 has 12 observations and 5 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC SORT data=IN.Y2003
+
+NOTE: There were 12 observations read from the data set IN.Y2003.
+NOTE: The data set IN.Y2003 has 12 observations and 5 variables.
+NOTE: PROC SORT statement used.
+NOTE: PROC MEANS
+NOTE: Output dataset WORK.AGREG2003 has 6 observations and 5 variables.
+NOTE: PROC MEANS statement used.
+NOTE: DATA IN.Y2003
+
+
+NOTE: There were 12 observations read from the data set IN.Y2003.
+NOTE: There were 6 observations read from the data set WORK.AGREG2003.
+NOTE: The data set IN.Y2003 has 12 observations and 8 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC MEANS
+NOTE: Output dataset IN.AGREG2003 has 6 observations and 6 variables.
+NOTE: PROC MEANS statement used.
+NOTE: DATA IN.Y2004
+
+
+NOTE: There were 12 observations read from the data set IN.Y2004.
+NOTE: The data set IN.Y2004 has 12 observations and 5 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC SORT data=IN.Y2004
+
+NOTE: There were 12 observations read from the data set IN.Y2004.
+NOTE: The data set IN.Y2004 has 12 observations and 5 variables.
+NOTE: PROC SORT statement used.
+NOTE: PROC MEANS
+NOTE: Output dataset WORK.AGREG2004 has 6 observations and 5 variables.
+NOTE: PROC MEANS statement used.
+NOTE: DATA IN.Y2004
+
+
+NOTE: There were 12 observations read from the data set IN.Y2004.
+NOTE: There were 6 observations read from the data set WORK.AGREG2004.
+NOTE: The data set IN.Y2004 has 12 observations and 8 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC MEANS
+NOTE: Output dataset IN.AGREG2004 has 6 observations and 6 variables.
+NOTE: PROC MEANS statement used.
+NOTE: DATA IN.Y2005
+
+
+NOTE: There were 12 observations read from the data set IN.Y2005.
+NOTE: The data set IN.Y2005 has 12 observations and 5 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC SORT data=IN.Y2005
+
+NOTE: There were 12 observations read from the data set IN.Y2005.
+NOTE: The data set IN.Y2005 has 12 observations and 5 variables.
+NOTE: PROC SORT statement used.
+NOTE: PROC MEANS
+NOTE: Output dataset WORK.AGREG2005 has 6 observations and 5 variables.
+NOTE: PROC MEANS statement used.
+NOTE: DATA IN.Y2005
+
+
+NOTE: There were 12 observations read from the data set IN.Y2005.
+NOTE: There were 6 observations read from the data set WORK.AGREG2005.
+NOTE: The data set IN.Y2005 has 12 observations and 8 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC MEANS
+NOTE: Output dataset IN.AGREG2005 has 6 observations and 6 variables.
+NOTE: PROC MEANS statement used.
+NOTE: DATA IN.Y2006
+
+
+NOTE: There were 12 observations read from the data set IN.Y2006.
+NOTE: The data set IN.Y2006 has 12 observations and 5 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC SORT data=IN.Y2006
+
+NOTE: There were 12 observations read from the data set IN.Y2006.
+NOTE: The data set IN.Y2006 has 12 observations and 5 variables.
+NOTE: PROC SORT statement used.
+NOTE: PROC MEANS
+NOTE: Output dataset WORK.AGREG2006 has 6 observations and 5 variables.
+NOTE: PROC MEANS statement used.
+NOTE: DATA IN.Y2006
+
+
+NOTE: There were 12 observations read from the data set IN.Y2006.
+NOTE: There were 6 observations read from the data set WORK.AGREG2006.
+NOTE: The data set IN.Y2006 has 12 observations and 8 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC MEANS
+NOTE: Output dataset IN.AGREG2006 has 6 observations and 6 variables.
+NOTE: PROC MEANS statement used.
+NOTE: DATA IN.Y2007
+
+
+NOTE: There were 12 observations read from the data set IN.Y2007.
+NOTE: The data set IN.Y2007 has 12 observations and 5 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC SORT data=IN.Y2007
+
+NOTE: There were 12 observations read from the data set IN.Y2007.
+NOTE: The data set IN.Y2007 has 12 observations and 5 variables.
+NOTE: PROC SORT statement used.
+NOTE: PROC MEANS
+NOTE: Output dataset WORK.AGREG2007 has 6 observations and 5 variables.
+NOTE: PROC MEANS statement used.
+NOTE: DATA IN.Y2007
+
+
+NOTE: There were 12 observations read from the data set IN.Y2007.
+NOTE: There were 6 observations read from the data set WORK.AGREG2007.
+NOTE: The data set IN.Y2007 has 12 observations and 8 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC MEANS
+NOTE: Output dataset IN.AGREG2007 has 6 observations and 6 variables.
+NOTE: PROC MEANS statement used.
+NOTE: DATA IN.Y2008
+
+
+NOTE: There were 12 observations read from the data set IN.Y2008.
+NOTE: The data set IN.Y2008 has 12 observations and 5 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC SORT data=IN.Y2008
+
+NOTE: There were 12 observations read from the data set IN.Y2008.
+NOTE: The data set IN.Y2008 has 12 observations and 5 variables.
+NOTE: PROC SORT statement used.
+NOTE: PROC MEANS
+NOTE: Output dataset WORK.AGREG2008 has 6 observations and 5 variables.
+NOTE: PROC MEANS statement used.
+NOTE: DATA IN.Y2008
+
+
+NOTE: There were 12 observations read from the data set IN.Y2008.
+NOTE: There were 6 observations read from the data set WORK.AGREG2008.
+NOTE: The data set IN.Y2008 has 12 observations and 8 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC MEANS
+NOTE: Output dataset IN.AGREG2008 has 6 observations and 6 variables.
+NOTE: PROC MEANS statement used.
+NOTE: DATA IN.Y2009
+
+
+NOTE: There were 12 observations read from the data set IN.Y2009.
+NOTE: The data set IN.Y2009 has 12 observations and 5 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC SORT data=IN.Y2009
+
+NOTE: There were 12 observations read from the data set IN.Y2009.
+NOTE: The data set IN.Y2009 has 12 observations and 5 variables.
+NOTE: PROC SORT statement used.
+NOTE: PROC MEANS
+NOTE: Output dataset WORK.AGREG2009 has 6 observations and 5 variables.
+NOTE: PROC MEANS statement used.
+NOTE: DATA IN.Y2009
+
+
+NOTE: There were 12 observations read from the data set IN.Y2009.
+NOTE: There were 6 observations read from the data set WORK.AGREG2009.
+NOTE: The data set IN.Y2009 has 12 observations and 8 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC MEANS
+NOTE: Output dataset IN.AGREG2009 has 6 observations and 6 variables.
+NOTE: PROC MEANS statement used.
+NOTE: DATA IN.Y2010
+
+
+NOTE: There were 12 observations read from the data set IN.Y2010.
+NOTE: The data set IN.Y2010 has 12 observations and 5 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC SORT data=IN.Y2010
+
+NOTE: There were 12 observations read from the data set IN.Y2010.
+NOTE: The data set IN.Y2010 has 12 observations and 5 variables.
+NOTE: PROC SORT statement used.
+NOTE: PROC MEANS
+NOTE: Output dataset WORK.AGREG2010 has 6 observations and 5 variables.
+NOTE: PROC MEANS statement used.
+NOTE: DATA IN.Y2010
+
+
+NOTE: There were 12 observations read from the data set IN.Y2010.
+NOTE: There were 6 observations read from the data set WORK.AGREG2010.
+NOTE: The data set IN.Y2010 has 12 observations and 8 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC MEANS
+NOTE: Output dataset IN.AGREG2010 has 6 observations and 6 variables.
+NOTE: PROC MEANS statement used.
+NOTE: DATA IN.Y2011
+
+
+NOTE: There were 12 observations read from the data set IN.Y2011.
+NOTE: The data set IN.Y2011 has 12 observations and 5 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC SORT data=IN.Y2011
+
+NOTE: There were 12 observations read from the data set IN.Y2011.
+NOTE: The data set IN.Y2011 has 12 observations and 5 variables.
+NOTE: PROC SORT statement used.
+NOTE: PROC MEANS
+NOTE: Output dataset WORK.AGREG2011 has 6 observations and 5 variables.
+NOTE: PROC MEANS statement used.
+NOTE: DATA IN.Y2011
+
+
+NOTE: There were 12 observations read from the data set IN.Y2011.
+NOTE: There were 6 observations read from the data set WORK.AGREG2011.
+NOTE: The data set IN.Y2011 has 12 observations and 8 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC MEANS
+NOTE: Output dataset IN.AGREG2011 has 6 observations and 6 variables.
+NOTE: PROC MEANS statement used.
+NOTE: DATA IN.Y2012
+
+
+NOTE: There were 12 observations read from the data set IN.Y2012.
+NOTE: The data set IN.Y2012 has 12 observations and 5 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC SORT data=IN.Y2012
+
+NOTE: There were 12 observations read from the data set IN.Y2012.
+NOTE: The data set IN.Y2012 has 12 observations and 5 variables.
+NOTE: PROC SORT statement used.
+NOTE: PROC MEANS
+NOTE: Output dataset WORK.AGREG2012 has 6 observations and 5 variables.
+NOTE: PROC MEANS statement used.
+NOTE: DATA IN.Y2012
+
+
+NOTE: There were 12 observations read from the data set IN.Y2012.
+NOTE: There were 6 observations read from the data set WORK.AGREG2012.
+NOTE: The data set IN.Y2012 has 12 observations and 8 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: PROC MEANS
+NOTE: Output dataset IN.AGREG2012 has 6 observations and 6 variables.
+NOTE: PROC MEANS statement used.

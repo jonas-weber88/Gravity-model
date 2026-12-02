@@ -1,0 +1,7 @@
+{
+  "bundle": "t003_dummies_reg",
+  "source_file": "projectsas (1).sas",
+  "source_blob_sha": "b20860f329b60dda42fdb1dc568a33b36d54048f",
+  "source_commit": "027d10de38d9486876e45e37abbecb8570676181",
+  "notes": "Their %dum year-dummy macro and the first gravity PROC REG, on a mock in.final table (6 country pairs x 15 years) built in autoexec.sas."
+}

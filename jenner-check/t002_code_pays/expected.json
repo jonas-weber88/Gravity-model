@@ -1,0 +1,18 @@
+{
+  "_captured_at": "2026-12-02T18:24:30.815702Z",
+  "_captured_run_id": "r_f1906b05b9a2472395fed5594c667050",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: The data set WORK.TABI has 100 observations and 2 variables.",
+    "NOTE: The data set WORK.TABJ has 100 observations and 2 variables."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}

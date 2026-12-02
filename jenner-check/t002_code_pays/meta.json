@@ -1,0 +1,7 @@
+{
+  "bundle": "t002_code_pays",
+  "source_file": "projectsas (1).sas",
+  "source_blob_sha": "b20860f329b60dda42fdb1dc568a33b36d54048f",
+  "source_commit": "027d10de38d9486876e45e37abbecb8570676181",
+  "notes": "ISO country-code table (cards block), %tri sort macro and the iso_o/iso_d rename steps; autoexec.sas caps input at 100 rows."
+}

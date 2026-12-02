@@ -1,0 +1,7 @@
+{
+  "bundle": "t001_agreg",
+  "source_file": "projectsas (1).sas",
+  "source_blob_sha": "b20860f329b60dda42fdb1dc568a33b36d54048f",
+  "source_commit": "027d10de38d9486876e45e37abbecb8570676181",
+  "notes": "Their %agreg macro (unit value VU, quantity weights, weighted PROC MEANS by exporter/importer pair) run for 1998-2012 on small mock BACI-style trade tables (columns i j q v) generated in autoexec.sas."
+}

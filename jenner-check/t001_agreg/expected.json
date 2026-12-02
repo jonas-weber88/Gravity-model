@@ -1,0 +1,18 @@
+{
+  "_captured_at": "2026-12-02T18:24:30.814223Z",
+  "_captured_run_id": "r_6f51a67f3b5f458196187a41dca4b046",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: Output dataset IN.AGREG2012 has 6 observations and 6 variables.",
+    "NOTE: Output dataset WORK.AGREG1998 has 6 observations and 5 variables."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}

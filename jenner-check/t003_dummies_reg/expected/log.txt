@@ -1,0 +1,172 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3          /* the script's "in" library points at the current directory */
+4          libname in ".";
+NOTE: Library IN assigned path=..
+5          /* stand-in for the merged gravity table in.final: 6 country pairs x 15 years */
+6          data in.final;
+7            do annee = 1998 to 2012;
+8              do p = 1 to 6;
+9                l_pib_i = 20 + mod(p*3 + annee, 7)/2;
+10               l_pib_j = 21 + mod(p*5 + annee*2, 9)/3;
+11               contig = (mod(p,2) = 0);
+12               comlang_off = (mod(p,3) = 0);
+13               comlang_ethno = (mod(p+annee,4) = 0);
+14               colony = (p = 1 or p = 5);
+15               comcol = (p = 4);
+16               dist = 500 + p*800 + mod(annee,5)*13;
+17               x = 1000 + 40*l_pib_i + 30*l_pib_j - 0.2*dist + 300*contig + 150*comlang_off + 20*mod(p*annee,7);
+18               output;
+19             end;
+20           end;
+21           drop p;
+22         run;
+NOTE: DATA IN.FINAL
+
+
+NOTE: The data set IN.FINAL has 90 observations and 10 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+23
+24         %macro dum;
+25         %do i = 1999 %to 2012;
+26         data in.final; set in.final;
+27         if annee = &i then dum&i = 1 ; else dum&i = 0;
+28         run;
+29         %end;
+30         %mend;
+31
+32         %dum;
+NOTE: DATA IN.FINAL
+
+
+NOTE: There were 90 observations read from the data set IN.FINAL.
+NOTE: The data set IN.FINAL has 90 observations and 11 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA IN.FINAL
+
+
+NOTE: There were 90 observations read from the data set IN.FINAL.
+NOTE: The data set IN.FINAL has 90 observations and 12 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA IN.FINAL
+
+
+NOTE: There were 90 observations read from the data set IN.FINAL.
+NOTE: The data set IN.FINAL has 90 observations and 13 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA IN.FINAL
+
+
+NOTE: There were 90 observations read from the data set IN.FINAL.
+NOTE: The data set IN.FINAL has 90 observations and 14 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA IN.FINAL
+
+
+NOTE: There were 90 observations read from the data set IN.FINAL.
+NOTE: The data set IN.FINAL has 90 observations and 15 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA IN.FINAL
+
+
+NOTE: There were 90 observations read from the data set IN.FINAL.
+NOTE: The data set IN.FINAL has 90 observations and 16 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA IN.FINAL
+
+
+NOTE: There were 90 observations read from the data set IN.FINAL.
+NOTE: The data set IN.FINAL has 90 observations and 17 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA IN.FINAL
+
+
+NOTE: There were 90 observations read from the data set IN.FINAL.
+NOTE: The data set IN.FINAL has 90 observations and 18 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA IN.FINAL
+
+
+NOTE: There were 90 observations read from the data set IN.FINAL.
+NOTE: The data set IN.FINAL has 90 observations and 19 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA IN.FINAL
+
+
+NOTE: There were 90 observations read from the data set IN.FINAL.
+NOTE: The data set IN.FINAL has 90 observations and 20 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA IN.FINAL
+
+
+NOTE: There were 90 observations read from the data set IN.FINAL.
+NOTE: The data set IN.FINAL has 90 observations and 21 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA IN.FINAL
+
+
+NOTE: There were 90 observations read from the data set IN.FINAL.
+NOTE: The data set IN.FINAL has 90 observations and 22 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA IN.FINAL
+
+
+NOTE: There were 90 observations read from the data set IN.FINAL.
+NOTE: The data set IN.FINAL has 90 observations and 23 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: DATA IN.FINAL
+
+
+NOTE: There were 90 observations read from the data set IN.FINAL.
+NOTE: The data set IN.FINAL has 90 observations and 24 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+33
+34         proc reg data = in.final;
+35         model x = l_pib_i l_pib_j contig comlang_off comlang_ethno colony comcol dist dum1999 dum2000 dum2001 dum2002 dum2003
+36         dum2004 dum2005 dum2006 dum2007 dum2008 dum2009 dum2010 dum2011 dum2012;
+37         plot x*l_pib_i;
+38         output out = resid_predict p = prev r = resid;
+39         run;quit;
+NOTE: PROC REG data=IN.FINAL
+
+NOTE: PROC REG: processed 1 job(s) in batch
+NOTE: Output dataset WORK.RESID_PREDICT written.
+40
+41
+NOTE: ODS plot written: ./ods_output/reg_diagnostics.svg
+NOTE: ODS plot written: ./ods_output/reg_residuals.svg
+NOTE: ODS plot written: ./ods_output/reg_residuals2.svg
+NOTE: ODS plot written: ./ods_output/reg_residuals3.svg
+NOTE: ODS plot written: ./ods_output/reg_residuals4.svg
+NOTE: ODS plot written: ./ods_output/reg_plot.svg

@@ -1,0 +1,167 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3          /* the script's "in" library points at the current directory */
+4          libname in ".";
+NOTE: Library IN assigned path=..
+5
+6          data in.code_pays;
+7          input  country_code & $ i ;
+8          list;
+9          cards;
+254          ;
+255        run;
+NOTE: DATA IN.CODE_PAYS
+
+NOTE: Processing inline DATALINES (244 lines)
+RULE:     ----+----1----+----2
+10        ABW     533
+11        AFG   4  
+12        ALB   8  
+13        ATA   10  
+14        DZA   12  
+15        ASM   16  
+16        AND   20  
+17        AGO   24  
+18        ATG   28  
+19        AZE   31  
+20        ARG   32  
+21        AUS   36  
+22        AUT   40  
+23        BHS   44  
+24        BHR   48  
+25        BGD   50  
+26        ARM   51  
+27        BRB   52  
+28        BEL     56  
+29        BMU     60  
+30        BTN     64  
+31        BOL     68  
+32        BES     535  
+33        BIH     70  
+34        BWA     72  
+35        BVT     74  
+36        BRA     76  
+37        IOT     86  
+38        BRN     96  
+39        BGR     100  
+40        BFA     854  
+41        BDI     108  
+42        CPV     132  
+43        KHM     116  
+44        CMR     120  
+45        CAN     124  
+46        CYM     136  
+47        CAF     140  
+48        TCD     148  
+49        CHL     152  
+50        CHN     156  
+51        CXR     162  
+52        CCK     166  
+53        COL     170  
+54        COM     174  
+55        COD     180  
+56        COG     178  
+57        COK     184  
+58        CRI     188  
+59        CIV     384  
+60        HRV     191  
+61        CUB     192  
+62        CUW     531  
+63        CYP     196  
+64        CZE     203  
+65        DNK     208  
+66        DJI     262  
+67        DMA     212  
+68        DOM     214  
+69        ECU     218  
+70        EGY     818  
+71        SLV     222  
+72        GNQ     226  
+73        ERI     232  
+74        EST     233  
+75        SWZ     748  
+76        ETH     231  
+77        FLK     238  
+78        FRO     234  
+79        FJI     242  
+80        FIN     246  
+81        FRA     250  
+82        GUF     254  
+83        PYF     258  
+84        ATF     260  
+85        GAB     266  
+86        GMB     270  
+87        GEO     268  
+88        DEU     276  
+89        GHA     288  
+90        GIB     292  
+91        GRC     300  
+92        GRL     304  
+93        GRD     308  
+94        GLP     312  
+95        GUM     316  
+96        GTM     320  
+97        GGY     831  
+98        GIN     324  
+99        GNB     624  
+100        GUY     328  
+101        HTI     332  
+102        HMD     334  
+103        VAT     336  
+104        HND     340  
+105        HKG     344  
+106        HUN     348  
+107        ISL     352  
+108        IND     356  
+109        IDN     360  
+
+NOTE: The data set IN.CODE_PAYS has 100 observations and 2 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+256
+257        %macro tri(tab);
+258        proc sort data = in.&tab;
+259        by country_code;
+260        run;
+261        %mend;
+262
+263
+264        data in.code_pays; set in.code_pays;
+265        rename country_code = iso_o;
+266        iso_d = country_code;
+267        j = i;
+268        run;
+NOTE: DATA IN.CODE_PAYS
+
+
+NOTE: There were 100 observations read from the data set IN.CODE_PAYS.
+NOTE: The data set IN.CODE_PAYS has 100 observations and 4 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+269
+270        data tabi; set in.code_pays;
+271        keep iso_o i;
+272        run;
+NOTE: DATA WORK.TABI
+
+
+NOTE: There were 100 observations read from the data set IN.CODE_PAYS.
+NOTE: The data set WORK.TABI has 100 observations and 2 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+273
+274        data tabj; set in.code_pays;
+275        keep iso_d j;
+276        run;
+NOTE: DATA WORK.TABJ
+
+
+NOTE: There were 100 observations read from the data set IN.CODE_PAYS.
+NOTE: The data set WORK.TABJ has 100 observations and 2 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
